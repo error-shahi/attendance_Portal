@@ -1,0 +1,295 @@
+const API_BASE = "http://localhost:8080/api/attendance";
+
+let currentSubject = "";
+let currentSection = "";
+let students = [];
+let presentSet = new Set();
+let activeStudentLogs = {};
+let currentCalDate = new Date();
+let allMarked = false;
+
+const welcomeStep = document.getElementById("welcomeStep");
+const sectionStep = document.getElementById("sectionStep");
+const attendanceStep = document.getElementById("attendanceStep");
+const dateInput = document.getElementById("attendanceDate");
+function getTodayLocalISO() {
+  const now = new Date();
+  const offsetMs = now.getTimezoneOffset() * 60000;
+  return new Date(now.getTime() - offsetMs).toISOString().split("T")[0];
+}
+
+const todayISO = getTodayLocalISO();
+dateInput.value = todayISO;
+dateInput.max = todayISO; // Disables all future dates in the calendar picker
+
+dateInput.addEventListener("change", () => {
+  const latestToday = getTodayLocalISO();
+  dateInput.max = latestToday;
+  if (!dateInput.value || dateInput.value > latestToday) {
+    dateInput.value = latestToday;
+  }
+});
+const datePickerTrigger = document.getElementById("datePickerTrigger");
+if (datePickerTrigger) {
+  datePickerTrigger.addEventListener("click", () => {
+    if (typeof dateInput.showPicker === "function") {
+      dateInput.showPicker();
+    } else {
+      dateInput.focus();
+    }
+  });
+}
+
+// 1. Light / Dark Mode Toggle Switch (persists in localStorage)
+const darkToggle = document.getElementById("darkModeToggle");
+const savedTheme = localStorage.getItem("bcet_portal_theme") || "light";
+document.documentElement.setAttribute("data-theme", savedTheme);
+darkToggle.checked = savedTheme === "dark";
+
+darkToggle.addEventListener("change", () => {
+  const theme = darkToggle.checked ? "dark" : "light";
+  document.documentElement.setAttribute("data-theme", theme);
+  localStorage.setItem("bcet_portal_theme", theme);
+});
+
+function showStep(stepElement) {
+  [welcomeStep, sectionStep, attendanceStep].forEach((el) =>
+    el.classList.add("hidden"),
+  );
+  stepElement.classList.remove("hidden");
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+// 2. Step 1: Select Subject
+document.querySelectorAll(".subject-card").forEach((card) => {
+  card.addEventListener("click", () => {
+    currentSubject = card.dataset.subject;
+    document.getElementById("step2SubjectChip").textContent = currentSubject;
+    showStep(sectionStep);
+  });
+});
+
+// 3. Step 2: Select Section -> Load Attendance Roster
+document.querySelectorAll(".big-sec-card").forEach((card) => {
+  card.addEventListener("click", () => {
+    currentSection = card.dataset.sec;
+    allMarked = false;
+    document.getElementById("markAllBtn").textContent = "Mark All Present";
+    document.getElementById("activeSubjectTitle").textContent = currentSubject;
+    document.getElementById("activeSectionBadge").textContent =
+      `Section ${currentSection}`;
+    document.getElementById("submissionResult").classList.add("hidden");
+    document.getElementById("searchInput").value = "";
+    showStep(attendanceStep);
+    loadSectionRoster(currentSection);
+  });
+});
+
+document
+  .getElementById("homeResetBtn")
+  .addEventListener("click", () => showStep(welcomeStep));
+document
+  .getElementById("backToSubjectsBtn")
+  .addEventListener("click", () => showStep(welcomeStep));
+document
+  .getElementById("changeContextBtn")
+  .addEventListener("click", () => showStep(sectionStep));
+
+document
+  .getElementById("searchInput")
+  .addEventListener("input", () => renderTable());
+
+document.getElementById("markAllBtn").addEventListener("click", () => {
+  if (!allMarked) {
+    students.forEach((s) => presentSet.add(s.id));
+    allMarked = true;
+    document.getElementById("markAllBtn").textContent = "Reset All Absent";
+  } else {
+    presentSet.clear();
+    allMarked = false;
+    document.getElementById("markAllBtn").textContent = "Mark All Present";
+  }
+  renderTable();
+  updateCounters();
+});
+
+async function loadSectionRoster(section) {
+  const res = await fetch(`${API_BASE}/section/${section}`);
+  students = await res.json();
+  presentSet.clear();
+  renderTable();
+  updateCounters();
+}
+
+function renderTable() {
+  const tbody = document.getElementById("studentTableBody");
+  const query = document
+    .getElementById("searchInput")
+    .value.trim()
+    .toLowerCase();
+  tbody.innerHTML = "";
+
+  const filtered = students.filter(
+    (s) =>
+      s.name.toLowerCase().includes(query) ||
+      s.universityRollNo.toLowerCase().includes(query),
+  );
+
+  filtered.forEach((s) => {
+    const isPresent = presentSet.has(s.id);
+    const tr = document.createElement("tr");
+    tr.innerHTML = `
+      <td class="col-sl">${s.serialNo}</td>
+      <td class="col-roll univ-roll">${s.universityRollNo}</td>
+      <td class="col-student">
+        <div class="student-name">${s.name}</div>
+        <div class="student-reg">Reg: ${s.registrationNo}</div>
+      </td>
+      <td class="col-status">
+        <button class="status-toggle ${isPresent ? "is-present" : ""}" onclick="toggleAttendance(${s.id})">
+          ${isPresent ? "✓ Present" : "✕ Absent"}
+        </button>
+      </td>
+      <td class="col-history">
+        <button class="btn-history" onclick="openStudentDetails(${s.id})">Calendar &amp; %</button>
+      </td>
+    `;
+    tbody.appendChild(tr);
+  });
+}
+
+function toggleAttendance(studentId) {
+  if (presentSet.has(studentId)) {
+    presentSet.delete(studentId);
+  } else {
+    presentSet.add(studentId);
+  }
+  renderTable();
+  updateCounters();
+}
+
+function updateCounters() {
+  document.getElementById("totalCount").textContent = students.length;
+  document.getElementById("presentCount").textContent = presentSet.size;
+  document.getElementById("absentCount").textContent =
+    students.length - presentSet.size;
+}
+
+document.getElementById("submitBtn").addEventListener("click", async () => {
+  if (!res.ok) {
+    const err = await res.json();
+    const banner = document.getElementById("submissionResult");
+    banner.classList.remove("hidden");
+    banner.style.background = "var(--absent-bg)";
+    banner.style.color = "var(--absent)";
+    banner.textContent = `✕ ${err.error || "Invalid attendance date."}`;
+    return;
+  }
+  const payload = {
+    section: currentSection,
+    subject: currentSubject,
+    date: dateInput.value,
+    presentStudentIds: Array.from(presentSet),
+  };
+
+  const res = await fetch(`${API_BASE}/submit`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(payload),
+  });
+
+  const summary = await res.json();
+  const banner = document.getElementById("submissionResult");
+  banner.classList.remove("hidden");
+  banner.textContent = `✓ ${summary.subject} • Sec ${summary.section} (${summary.date}): ${summary.presentCount} Present, ${summary.absentCount} Absent`;
+  banner.scrollIntoView({ behavior: "smooth", block: "nearest" });
+});
+
+async function openStudentDetails(studentId) {
+  const res = await fetch(
+    `${API_BASE}/student/${studentId}?subject=${encodeURIComponent(currentSubject)}`,
+  );
+  const data = await res.json();
+
+  document.getElementById("modalHeaderInfo").innerHTML = `
+    <h3 style="margin:0; font-size:1.1rem; font-weight:800;">${data.student.name}</h3>
+    <p style="margin:0.25rem 0 0; color:var(--muted); font-size:0.8rem;">
+      Section ${data.student.section} • Sl. No. ${data.student.serialNo} • Univ Roll: <strong>${data.student.universityRollNo}</strong>
+    </p>
+  `;
+
+  document.getElementById("modalSubjectTag").textContent =
+    `${data.subject} Eligibility`;
+
+  const pct = data.percentage;
+  document.getElementById("modalPercentage").textContent = `${pct}%`;
+  document.getElementById("attendanceFraction").textContent =
+    `${data.presentDays} of ${data.totalDays} Classes Attended`;
+
+  const circle = document.getElementById("progressRingCircle");
+  const circumference = 2 * Math.PI * 34;
+  circle.style.strokeDashoffset = circumference - (pct / 100) * circumference;
+  circle.style.stroke =
+    pct >= 80 ? "#10b981" : pct >= 75 ? "#f59e0b" : "#ef4444";
+
+  const badge = document.getElementById("eligibilityBadge");
+  badge.textContent = data.eligibilityStatus;
+  badge.className =
+    "badge " + (pct >= 80 ? "safe" : pct >= 75 ? "warn" : "danger");
+
+  activeStudentLogs = {};
+  data.calendarLogs.forEach((log) => {
+    activeStudentLogs[log.date] = log.status;
+  });
+
+  currentCalDate = new Date(dateInput.value || new Date());
+  renderCalendar();
+  document.getElementById("studentModal").classList.remove("hidden");
+}
+
+function renderCalendar() {
+  const year = currentCalDate.getFullYear();
+  const month = currentCalDate.getMonth();
+  document.getElementById("calendarMonthLabel").textContent =
+    currentCalDate.toLocaleString("default", {
+      month: "long",
+      year: "numeric",
+    });
+
+  const firstDay = new Date(year, month, 1).getDay();
+  const daysInMonth = new Date(year, month + 1, 0).getDate();
+  const grid = document.getElementById("calendarGrid");
+  grid.innerHTML = "";
+
+  for (let i = 0; i < firstDay; i++) {
+    grid.appendChild(document.createElement("div"));
+  }
+
+  for (let day = 1; day <= daysInMonth; day++) {
+    const isoDate = `${year}-${String(month + 1).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
+    const status = activeStudentLogs[isoDate];
+    const cell = document.createElement("div");
+    cell.className =
+      "cal-day " +
+      (status === "PRESENT" ? "present" : status === "ABSENT" ? "absent" : "");
+    cell.textContent = day;
+    grid.appendChild(cell);
+  }
+}
+
+document.getElementById("prevMonth").onclick = () => {
+  currentCalDate.setMonth(currentCalDate.getMonth() - 1);
+  renderCalendar();
+};
+document.getElementById("nextMonth").onclick = () => {
+  currentCalDate.setMonth(currentCalDate.getMonth() + 1);
+  renderCalendar();
+};
+document.getElementById("closeModal").onclick = () => {
+  document.getElementById("studentModal").classList.add("hidden");
+};
+document.getElementById("studentModal").addEventListener("click", (e) => {
+  if (e.target.id === "studentModal") {
+    document.getElementById("studentModal").classList.add("hidden");
+  }
+});

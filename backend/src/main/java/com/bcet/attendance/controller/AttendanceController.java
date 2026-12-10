@@ -1,0 +1,46 @@
+package com.bcet.attendance.controller;
+
+import com.bcet.attendance.model.Student;
+import com.bcet.attendance.service.AttendanceService;
+import org.springframework.web.bind.annotation.*;
+import java.time.LocalDate;
+import java.util.*;
+
+@RestController
+@RequestMapping("/api/attendance")
+@CrossOrigin(origins = "*")
+public class AttendanceController {
+    private final AttendanceService service;
+
+    public AttendanceController(AttendanceService service) {
+        this.service = service;
+    }
+
+    @GetMapping("/section/{section}")
+    public List<Student> getStudentsBySection(@PathVariable String section) {
+        return service.getStudentsBySection(section);
+    }
+
+    @PostMapping("/submit")
+    public Map<String, Object> submitAttendance(@RequestBody Map<String, Object> payload) {
+        String section = payload.get("section").toString();
+        String subject = payload.get("subject").toString();
+        LocalDate date = LocalDate.parse(payload.get("date").toString());
+        List<Number> ids = (List<Number>) payload.get("presentStudentIds");
+        Set<Long> presentIds = new HashSet<>();
+        for (Number id : ids) presentIds.add(id.longValue());
+
+        return service.submitSectionAttendance(section, subject, date, presentIds);
+    }
+
+    @GetMapping("/student/{id}")
+    public Map<String, Object> getStudentCalendar(@PathVariable Long id, @RequestParam String subject) {
+        return service.getStudentDetailsWithCalendar(id, subject);
+    }
+}
+LocalDate attendanceDate = LocalDate.parse(request.getDate());
+if (attendanceDate.isAfter(LocalDate.now())) {
+    return ResponseEntity.badRequest().body(Map.of(
+        "error", "Future attendance dates are not permitted."
+    ));
+}
