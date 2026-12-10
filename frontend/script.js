@@ -180,15 +180,39 @@ function updateCounters() {
 }
 
 document.getElementById("submitBtn").addEventListener("click", async () => {
-  if (!res.ok) {
-    const err = await res.json();
-    const banner = document.getElementById("submissionResult");
+  const submitBtn = document.getElementById("submitBtn");
+  const banner = document.getElementById("submissionResult");
+
+  if (!currentSection || !currentSubject) {
     banner.classList.remove("hidden");
     banner.style.background = "var(--absent-bg)";
     banner.style.color = "var(--absent)";
-    banner.textContent = `✕ ${err.error || "Invalid attendance date."}`;
+    banner.textContent = "✕ Please select both a subject and a section first.";
     return;
   }
+
+  if (!dateInput.value) {
+    banner.classList.remove("hidden");
+    banner.style.background = "var(--absent-bg)";
+    banner.style.color = "var(--absent)";
+    banner.textContent = "✕ Please select a valid session date.";
+    return;
+  }
+
+  const originalText = submitBtn.textContent;
+  submitBtn.disabled = true;
+  submitBtn.style.opacity = "0.75";
+  submitBtn.textContent = "Submitting...";
+
+  // Warn user if Render free server is waking up after 15 mins of inactivity
+  const wakeUpTimer = setTimeout(() => {
+    banner.classList.remove("hidden");
+    banner.style.background = "#fef3c7";
+    banner.style.color = "#92400e";
+    banner.textContent =
+      "⏳ Waking up server (Render free tier cold start takes ~30s)... Please wait.";
+  }, 3000);
+
   const payload = {
     section: currentSection,
     subject: currentSubject,
@@ -196,17 +220,49 @@ document.getElementById("submitBtn").addEventListener("click", async () => {
     presentStudentIds: Array.from(presentSet),
   };
 
-  const res = await fetch(`${API_BASE}/submit`, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(payload),
-  });
+  try {
+    const res = await fetch(`${API_BASE}/submit`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload),
+    });
 
-  const summary = await res.json();
-  const banner = document.getElementById("submissionResult");
-  banner.classList.remove("hidden");
-  banner.textContent = `✓ ${summary.subject} • Sec ${summary.section} (${summary.date}): ${summary.presentCount} Present, ${summary.absentCount} Absent`;
-  banner.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    clearTimeout(wakeUpTimer);
+
+    if (!res.ok) {
+      let errMsg = `Server error (${res.status})`;
+      try {
+        const err = await res.json();
+        if (err.error) errMsg = err.error;
+      } catch (_) {}
+
+      banner.classList.remove("hidden");
+      banner.style.background = "var(--absent-bg)";
+      banner.style.color = "var(--absent)";
+      banner.textContent = `✕ ${errMsg}`;
+      banner.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      return;
+    }
+
+    const summary = await res.json();
+    banner.classList.remove("hidden");
+    banner.style.background = "var(--present-bg)";
+    banner.style.color = "var(--present)";
+    banner.textContent = `✓ ${summary.subject} • Sec ${summary.section} (${summary.date}): ${summary.presentCount} Present, ${summary.absentCount} Absent`;
+    banner.scrollIntoView({ behavior: "smooth", block: "nearest" });
+  } catch (networkErr) {
+    clearTimeout(wakeUpTimer);
+    banner.classList.remove("hidden");
+    banner.style.background = "var(--absent-bg)";
+    banner.style.color = "var(--absent)";
+    banner.textContent =
+      "✕ Network error: Could not reach backend API. Verify Render URL in script.js.";
+    banner.scrollIntoView({ behavior: "smooth", block: "nearest" });
+  } finally {
+    submitBtn.disabled = false;
+    submitBtn.style.opacity = "1";
+    submitBtn.textContent = originalText;
+  }
 });
 
 async function openStudentDetails(studentId) {

@@ -982,10 +982,16 @@ body {
 
 /* ================= RESPONSIVE MOBILE LAYOUT ================= */
 @media (max-width: 768px) {
-  .portal-header {
-    margin: 0.75rem;
-    padding: 0.9rem 1.1rem;
+  /* Increase bottom clearance so the last student card scrolls completely above the fixed bar */
+  .container {
+    margin: 1rem auto 0;
+    padding: 0 0.75rem 7.5rem;
+  }
+
+  .roster-panel {
+    padding: 1rem 1rem 1.25rem;
     border-radius: 18px;
+    margin-bottom: 1rem;
   }
   .brand-text h1 {
     font-size: 1.02rem;
