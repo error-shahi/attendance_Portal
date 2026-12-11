@@ -131,9 +131,9 @@ public class AttendanceService {
             new Student("B", 104, "242068083", "12500124104", "241250110069 of 2024-25", "JIT BHOURA"),
             new Student("B", 105, "242069084", "12500124105", "241250110070 of 2024-25", "JOYMALYA DAS"),
             new Student("B", 106, "242059071", "12500124106", "241250110060 of 2024-25", "DILSHAD HUSSAIN"),
-            new Student("B", 107, "242052063", "12500124107", "241250110051 of 2024-25", "DEBANJAN DATTA(S/O J. Datta)"),
 
-            // SECTION C (Sl. 108 - 158)
+            // SECTION C (Sl. 107 - 158)
+            new Student("B", 107, "242052063", "12500124107", "241250110051 of 2024-25", "DEBANJAN DATTA(S/O J. Datta)"),
             new Student("C", 108, "242061074", "12500124108", "241250110062 of 2024-25", "FAIZ AHMED"),
             new Student("C", 109, "242063076", "12500124109", "241250110063 of 2024-25", "GAURAV SINGH"),
             new Student("C", 110, "242167065", "12500124110", "241250110053 of 2024-25", "DEBANJAN ROY"),
