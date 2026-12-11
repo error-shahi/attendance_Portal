@@ -15,36 +15,114 @@ let allMarked = false;
 const welcomeStep = document.getElementById("welcomeStep");
 const sectionStep = document.getElementById("sectionStep");
 const attendanceStep = document.getElementById("attendanceStep");
+
+// Custom Single-Arrow Date Picker Elements
 const dateInput = document.getElementById("attendanceDate");
+const formattedDateDisplay = document.getElementById("formattedDateDisplay");
+const dateArrowBtn = document.getElementById("dateArrowBtn");
+const customDatePopover = document.getElementById("customDatePopover");
+const cdpMonthYear = document.getElementById("cdpMonthYear");
+const cdpDaysGrid = document.getElementById("cdpDaysGrid");
+const cdpPrevMonth = document.getElementById("cdpPrevMonth");
+const cdpNextMonth = document.getElementById("cdpNextMonth");
+
 function getTodayLocalISO() {
   const now = new Date();
   const offsetMs = now.getTimezoneOffset() * 60000;
   return new Date(now.getTime() - offsetMs).toISOString().split("T")[0];
 }
 
-const todayISO = getTodayLocalISO();
-dateInput.value = todayISO;
-dateInput.max = todayISO; // Disables all future dates in the calendar picker
-
-dateInput.addEventListener("change", () => {
-  const latestToday = getTodayLocalISO();
-  dateInput.max = latestToday;
-  if (!dateInput.value || dateInput.value > latestToday) {
-    dateInput.value = latestToday;
-  }
-});
-const datePickerTrigger = document.getElementById("datePickerTrigger");
-if (datePickerTrigger) {
-  datePickerTrigger.addEventListener("click", () => {
-    if (typeof dateInput.showPicker === "function") {
-      dateInput.showPicker();
-    } else {
-      dateInput.focus();
-    }
-  });
+function formatDisplayDate(iso) {
+  const [y, m, d] = iso.split("-");
+  return `${d}/${m}/${y}`;
 }
 
-// 1. Light / Dark Mode Toggle Switch (persists in localStorage)
+const todayISO = getTodayLocalISO();
+let selectedISO = todayISO;
+let pickerViewDate = new Date();
+
+function setSelectedDate(iso) {
+  if (iso > getTodayLocalISO()) return;
+  selectedISO = iso;
+  dateInput.value = iso;
+  formattedDateDisplay.textContent = formatDisplayDate(iso);
+  renderCustomDatePicker();
+}
+
+function renderCustomDatePicker() {
+  const latestToday = getTodayLocalISO();
+  const year = pickerViewDate.getFullYear();
+  const month = pickerViewDate.getMonth();
+
+  cdpMonthYear.textContent = pickerViewDate.toLocaleString("default", {
+    month: "long",
+    year: "numeric",
+  });
+
+  const now = new Date();
+  const isCurrentOrFutureMonth =
+    year > now.getFullYear() ||
+    (year === now.getFullYear() && month >= now.getMonth());
+  cdpNextMonth.disabled = isCurrentOrFutureMonth;
+  cdpNextMonth.style.opacity = isCurrentOrFutureMonth ? "0.3" : "1";
+
+  const firstDay = new Date(year, month, 1).getDay();
+  const daysInMonth = new Date(year, month + 1, 0).getDate();
+  cdpDaysGrid.innerHTML = "";
+
+  for (let i = 0; i < firstDay; i++) {
+    cdpDaysGrid.appendChild(document.createElement("div"));
+  }
+
+  for (let day = 1; day <= daysInMonth; day++) {
+    const iso = `${year}-${String(month + 1).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
+    const isFuture = iso > latestToday;
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.textContent = day;
+    btn.className = "cdp-day";
+
+    if (isFuture) {
+      btn.classList.add("disabled");
+      btn.disabled = true;
+    } else {
+      if (iso === selectedISO) btn.classList.add("selected");
+      btn.addEventListener("click", () => {
+        setSelectedDate(iso);
+        customDatePopover.classList.add("hidden");
+      });
+    }
+    cdpDaysGrid.appendChild(btn);
+  }
+}
+
+dateArrowBtn.addEventListener("click", (e) => {
+  e.stopPropagation();
+  renderCustomDatePicker();
+  customDatePopover.classList.toggle("hidden");
+});
+
+cdpPrevMonth.addEventListener("click", (e) => {
+  e.stopPropagation();
+  pickerViewDate.setMonth(pickerViewDate.getMonth() - 1);
+  renderCustomDatePicker();
+});
+
+cdpNextMonth.addEventListener("click", (e) => {
+  e.stopPropagation();
+  pickerViewDate.setMonth(pickerViewDate.getMonth() + 1);
+  renderCustomDatePicker();
+});
+
+document.addEventListener("click", (e) => {
+  if (!customDatePopover.contains(e.target) && e.target !== dateArrowBtn) {
+    customDatePopover.classList.add("hidden");
+  }
+});
+
+setSelectedDate(todayISO);
+
+// Light / Dark Mode Toggle Switch
 const darkToggle = document.getElementById("darkModeToggle");
 const savedTheme = localStorage.getItem("bcet_portal_theme") || "light";
 document.documentElement.setAttribute("data-theme", savedTheme);
@@ -64,7 +142,7 @@ function showStep(stepElement) {
   window.scrollTo({ top: 0, behavior: "smooth" });
 }
 
-// 2. Step 1: Select Subject
+// Step 1: Select Subject
 document.querySelectorAll(".subject-card").forEach((card) => {
   card.addEventListener("click", () => {
     currentSubject = card.dataset.subject;
@@ -73,7 +151,7 @@ document.querySelectorAll(".subject-card").forEach((card) => {
   });
 });
 
-// 3. Step 2: Select Section -> Load Attendance Roster
+// Step 2: Select Section -> Load Roster
 document.querySelectorAll(".big-sec-card").forEach((card) => {
   card.addEventListener("click", () => {
     currentSection = card.dataset.sec;
@@ -118,11 +196,19 @@ document.getElementById("markAllBtn").addEventListener("click", () => {
 });
 
 async function loadSectionRoster(section) {
-  const res = await fetch(`${API_BASE}/section/${section}`);
-  students = await res.json();
-  presentSet.clear();
-  renderTable();
-  updateCounters();
+  const tbody = document.getElementById("studentTableBody");
+  tbody.innerHTML = `<tr><td colspan="5" style="text-align:center; padding:1.5rem; font-weight:700; color:var(--muted);">Loading Section ${section} roster...</td></tr>`;
+
+  try {
+    const res = await fetch(`${API_BASE}/section/${section}`);
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    students = await res.json();
+    presentSet.clear();
+    renderTable();
+    updateCounters();
+  } catch (err) {
+    tbody.innerHTML = `<tr><td colspan="5" style="text-align:center; padding:1.5rem; font-weight:700; color:var(--absent);">Could not load roster from backend. Waking up Render server—please retry in 30 seconds.</td></tr>`;
+  }
 }
 
 function renderTable() {
@@ -204,7 +290,6 @@ document.getElementById("submitBtn").addEventListener("click", async () => {
   submitBtn.style.opacity = "0.75";
   submitBtn.textContent = "Submitting...";
 
-  // Warn user if Render free server is waking up after 15 mins of inactivity
   const wakeUpTimer = setTimeout(() => {
     banner.classList.remove("hidden");
     banner.style.background = "#fef3c7";
@@ -248,7 +333,7 @@ document.getElementById("submitBtn").addEventListener("click", async () => {
     banner.classList.remove("hidden");
     banner.style.background = "var(--present-bg)";
     banner.style.color = "var(--present)";
-    banner.textContent = `✓ ${summary.subject} • Sec ${summary.section} (${summary.date}): ${summary.presentCount} Present, ${summary.absentCount} Absent`;
+    banner.textContent = `✓ ${summary.subject} • Sec ${summary.section} (${formatDisplayDate(summary.date)}): ${summary.presentCount} Present, ${summary.absentCount} Absent`;
     banner.scrollIntoView({ behavior: "smooth", block: "nearest" });
   } catch (networkErr) {
     clearTimeout(wakeUpTimer);

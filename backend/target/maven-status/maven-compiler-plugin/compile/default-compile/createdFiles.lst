@@ -1,0 +1,8 @@
+com\bcet\attendance\repository\AttendanceRepository.class
+com\bcet\attendance\service\AttendanceService.class
+com\bcet\attendance\model\AttendanceRecord.class
+com\bcet\attendance\repository\StudentRepository.class
+com\bcet\attendance\model\User.class
+com\bcet\attendance\model\Student.class
+com\bcet\attendance\controller\AttendanceController.class
+com\bcet\attendance\AttendanceApplication.class

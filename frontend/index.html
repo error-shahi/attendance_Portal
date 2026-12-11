@@ -1,348 +1,286 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en" data-theme="light">
-  <head>
-    <meta charset="UTF-8" />
-    <meta
-      name="viewport"
-      content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"
-    />
-    <title>BCET CSE Attendance Portal • 2024 Batch</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
-      rel="stylesheet"
-    />
-    <link rel="stylesheet" href="style.css" />
-  </head>
-  <body>
-    <div class="creative-canvas">
-      <div class="cse-blueprint-bg"></div>
-      <div class="mesh-blob blob-1"></div>
-      <div class="mesh-blob blob-2"></div>
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>BCET CSE Attendance Portal • 2024 Batch</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="creative-canvas">
+    <div class="cse-blueprint-bg"></div>
+    <div class="mesh-blob blob-1"></div>
+    <div class="mesh-blob blob-2"></div>
+  </div>
+
+  <!-- Top Navigation Bar -->
+  <header class="portal-header clay-card">
+    <div class="brand" id="homeResetBtn" title="Return to Subject Selection">
+      <div class="logo-frame">
+        <img
+          src="bcet-logo.png"
+          alt="BCET Logo"
+          class="bcet-logo"
+          onerror="this.style.display='none'; this.nextElementSibling.style.display='grid';"
+        />
+        <span class="logo-fallback" style="display:none;">BCET</span>
+      </div>
+      <div class="brand-text">
+        <h1>Department of CSE</h1>
+        <p>Bengal College of Engineering &amp; Technology • 2024 Batch</p>
+      </div>
     </div>
 
-    <!-- Top Navigation Bar -->
-    <header class="portal-header clay-card">
-      <div class="brand" id="homeResetBtn" title="Return to Subject Selection">
-        <div class="logo-frame">
-          <img
-            src="bcet-logo.png"
-            alt="BCET Logo"
-            class="bcet-logo"
-            onerror="
-              this.style.display = 'none';
-              this.nextElementSibling.style.display = 'grid';
-            "
-          />
-          <span class="logo-fallback" style="display: none">BCET</span>
-        </div>
-        <div class="brand-text">
-          <h1>Department of CSE</h1>
-          <p>Bengal College of Engineering &amp; Technology • 2024 Batch</p>
-        </div>
+    <div class="header-actions">
+      <label class="theme-switch" title="Switch Light / Dark Mode" aria-label="Toggle Dark Mode">
+        <input type="checkbox" id="darkModeToggle" />
+        <span class="switch-track">
+          <span class="switch-thumb"></span>
+          <span class="switch-slot sun" aria-hidden="true">☀</span>
+          <span class="switch-slot moon" aria-hidden="true">☾</span>
+        </span>
+      </label>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- STEP 1: WELCOME & SUBJECT SELECTION -->
+    <section id="welcomeStep" class="step-screen">
+      <div class="welcome-hero clay-card">
+        <span class="hero-pill">Academic Session 2024–25 • MAKAUT</span>
+        <h2>Welcome, Faculty</h2>
+        <p>Choose a subject below to open the section roster, mark daily attendance, and review student eligibility.</p>
       </div>
 
-      <div class="header-actions">
-        <label
-          class="theme-switch"
-          title="Switch Light / Dark Mode"
-          aria-label="Toggle Dark Mode"
-        >
-          <input type="checkbox" id="darkModeToggle" />
-          <span class="switch-track">
-            <span class="switch-thumb"></span>
-            <span class="switch-slot sun" aria-hidden="true">☀</span>
-            <span class="switch-slot moon" aria-hidden="true">☾</span>
-          </span>
-        </label>
-      </div>
-    </header>
-
-    <main class="container">
-      <!-- STEP 1: WELCOME & SUBJECT SELECTION -->
-      <section id="welcomeStep" class="step-screen">
-        <div class="welcome-hero clay-card">
-          <span class="hero-pill">Academic Session 2024–25 • MAKAUT</span>
-          <h2>Welcome, Faculty</h2>
-          <p>
-            Choose a subject below to open the section roster, mark daily
-            attendance, and review student eligibility.
-          </p>
-        </div>
-
-        <div class="subject-grid" id="subjectGrid">
-          <button
-            class="subject-card clay-card accent-indigo"
-            data-subject="Compiler Design"
-          >
-            <div class="subject-meta">
-              <span class="sub-code">PCC-CS501</span>
-              <h3>Compiler Design</h3>
-            </div>
-            <span class="sub-arrow">&rarr;</span>
-          </button>
-
-          <button
-            class="subject-card clay-card accent-cyan"
-            data-subject="Operating System"
-          >
-            <div class="subject-meta">
-              <span class="sub-code">PCC-CS502</span>
-              <h3>Operating System</h3>
-            </div>
-            <span class="sub-arrow">&rarr;</span>
-          </button>
-
-          <button
-            class="subject-card clay-card accent-violet"
-            data-subject="OOP in Java"
-          >
-            <div class="subject-meta">
-              <span class="sub-code">PCC-CS503</span>
-              <h3>OOP in Java</h3>
-            </div>
-            <span class="sub-arrow">&rarr;</span>
-          </button>
-
-          <button
-            class="subject-card clay-card accent-emerald"
-            data-subject="Software Engineering"
-          >
-            <div class="subject-meta">
-              <span class="sub-code">ESC-501</span>
-              <h3>Software Engineering</h3>
-            </div>
-            <span class="sub-arrow">&rarr;</span>
-          </button>
-
-          <button
-            class="subject-card clay-card accent-rose"
-            data-subject="Artificial Intelligence"
-          >
-            <div class="subject-meta">
-              <span class="sub-code">PEC-IT501B</span>
-              <h3>Artificial Intelligence</h3>
-            </div>
-            <span class="sub-arrow">&rarr;</span>
-          </button>
-
-          <button
-            class="subject-card clay-card accent-amber"
-            data-subject="Industrial Management"
-          >
-            <div class="subject-meta">
-              <span class="sub-code">HSMC-501</span>
-              <h3>Industrial Management</h3>
-            </div>
-            <span class="sub-arrow">&rarr;</span>
-          </button>
-
-          <button
-            class="subject-card clay-card accent-teal full-span"
-            data-subject="Constitution of India"
-          >
-            <div class="subject-meta">
-              <span class="sub-code">MC-CS501A</span>
-              <h3>Constitution of India</h3>
-            </div>
-            <span class="sub-arrow">&rarr;</span>
-          </button>
-        </div>
-      </section>
-
-      <!-- STEP 2: SECTION SELECTION -->
-      <section id="sectionStep" class="step-screen hidden">
-        <div class="step-nav-bar">
-          <button id="backToSubjectsBtn" class="btn-back">
-            &larr; Change Subject
-          </button>
-          <span class="selected-subject-chip" id="step2SubjectChip"
-            >Subject</span
-          >
-        </div>
-
-        <div class="section-prompt clay-card">
-          <h2>Choose Class Section</h2>
-          <p>Select the CSE section to load its student roster.</p>
-
-          <div class="section-cards-grid">
-            <button class="big-sec-card" data-sec="A">
-              <span class="sec-letter">A</span>
-              <div>
-                <strong>Section A</strong>
-                <small>Sl. No. 1 – 53 • 53 Students</small>
-              </div>
-            </button>
-
-            <button class="big-sec-card" data-sec="B">
-              <span class="sec-letter">B</span>
-              <div>
-                <strong>Section B</strong>
-                <small>Sl. No. 54 – 107 • 54 Students</small>
-              </div>
-            </button>
-
-            <button class="big-sec-card" data-sec="C">
-              <span class="sec-letter">C</span>
-              <div>
-                <strong>Section C</strong>
-                <small>Sl. No. 108 – 158 • 51 Students</small>
-              </div>
-            </button>
+      <div class="subject-grid" id="subjectGrid">
+        <button class="subject-card clay-card accent-indigo" data-subject="Compiler Design">
+          <div class="subject-meta">
+            <span class="sub-code">PCC-CS501</span>
+            <h3>Compiler Design</h3>
           </div>
-        </div>
-      </section>
-
-      <!-- STEP 3: ATTENDANCE PORTAL -->
-      <section id="attendanceStep" class="step-screen hidden">
-        <div class="context-bar clay-card">
-          <div class="breadcrumb-group">
-            <button id="changeContextBtn" class="btn-back">
-              &larr; Subject / Section
-            </button>
-            <div class="active-context-labels">
-              <span class="ctx-subject" id="activeSubjectTitle"
-                >Compiler Design</span
-              >
-              <span class="ctx-section" id="activeSectionBadge">Section A</span>
-            </div>
-          </div>
-
-          <div
-            class="date-pill"
-            id="datePickerTrigger"
-            title="Click to choose attendance date"
-          >
-            <span class="date-icon" aria-hidden="true">📅</span>
-            <div class="date-field-group">
-              <label for="attendanceDate">Session Date</label>
-              <input type="date" id="attendanceDate" />
-            </div>
-            <span class="date-chevron" aria-hidden="true">▾</span>
-          </div>
-        </div>
-
-        <section class="summary-bar">
-          <div class="stat-card clay-card">
-            <span class="stat-label">Total Strength</span>
-            <div class="stat-value" id="totalCount">0</div>
-          </div>
-          <div class="stat-card clay-card present-card">
-            <span class="stat-label">Marked Present</span>
-            <div class="stat-value" id="presentCount">0</div>
-          </div>
-          <div class="stat-card clay-card absent-card">
-            <span class="stat-label">Default Absent</span>
-            <div class="stat-value" id="absentCount">0</div>
-          </div>
-        </section>
-
-        <section class="roster-panel clay-card">
-          <div class="panel-toolbar">
-            <div class="search-box">
-              <input
-                type="text"
-                id="searchInput"
-                placeholder="Search by student name or university roll..."
-              />
-            </div>
-            <div class="bulk-actions">
-              <button id="markAllBtn" class="btn-clay-secondary">
-                Mark All Present
-              </button>
-              <button id="submitBtn" class="btn-clay-primary">
-                Submit Attendance
-              </button>
-            </div>
-          </div>
-
-          <div id="submissionResult" class="result-banner hidden"></div>
-
-          <div class="table-wrapper">
-            <table class="roster-table">
-              <thead>
-                <tr>
-                  <th>Sl. No.</th>
-                  <th>University Roll No.</th>
-                  <th>Student Name &amp; Reg. No.</th>
-                  <th>Status</th>
-                  <th>History</th>
-                </tr>
-              </thead>
-              <tbody id="studentTableBody"></tbody>
-            </table>
-          </div>
-        </section>
-      </section>
-    </main>
-
-    <!-- Student Subject-Wise Calendar & Animated Percentage Modal -->
-    <div id="studentModal" class="modal hidden">
-      <div class="modal-content clay-card">
-        <button id="closeModal" class="close-btn" aria-label="Close modal">
-          &times;
+          <span class="sub-arrow">&rarr;</span>
         </button>
 
-        <div id="modalHeaderInfo" class="modal-student-header"></div>
-
-        <div class="eligibility-panel">
-          <div class="gauge-wrap">
-            <svg class="progress-ring" width="84" height="84">
-              <circle
-                class="ring-bg"
-                stroke-width="8"
-                fill="transparent"
-                r="34"
-                cx="42"
-                cy="42"
-              />
-              <circle
-                id="progressRingCircle"
-                class="ring-fill"
-                stroke-width="8"
-                stroke-linecap="round"
-                fill="transparent"
-                r="34"
-                cx="42"
-                cy="42"
-              />
-            </svg>
-            <span id="modalPercentage" class="ring-text">0%</span>
+        <button class="subject-card clay-card accent-cyan" data-subject="Operating System">
+          <div class="subject-meta">
+            <span class="sub-code">PCC-CS502</span>
+            <h3>Operating System</h3>
           </div>
+          <span class="sub-arrow">&rarr;</span>
+        </button>
 
-          <div class="eligibility-meta">
-            <span class="meta-title" id="modalSubjectTag"
-              >Subject Attendance</span
-            >
-            <div id="eligibilityBadge" class="badge">--</div>
-            <p id="attendanceFraction" class="fraction-text">
-              0 / 0 Classes Attended
-            </p>
+        <button class="subject-card clay-card accent-violet" data-subject="OOP in Java">
+          <div class="subject-meta">
+            <span class="sub-code">PCC-CS503</span>
+            <h3>OOP in Java</h3>
           </div>
-        </div>
+          <span class="sub-arrow">&rarr;</span>
+        </button>
 
-        <div class="calendar-box">
-          <div class="calendar-controls">
-            <button id="prevMonth" class="nav-arrow">&lsaquo;</button>
-            <h3 id="calendarMonthLabel">Month Year</h3>
-            <button id="nextMonth" class="nav-arrow">&rsaquo;</button>
+        <button class="subject-card clay-card accent-emerald" data-subject="Software Engineering">
+          <div class="subject-meta">
+            <span class="sub-code">ESC-501</span>
+            <h3>Software Engineering</h3>
           </div>
-          <div class="calendar-weekdays">
-            <span>Sun</span><span>Mon</span><span>Tue</span><span>Wed</span
-            ><span>Thu</span><span>Fri</span><span>Sat</span>
-          </div>
-          <div id="calendarGrid" class="calendar-grid"></div>
-        </div>
+          <span class="sub-arrow">&rarr;</span>
+        </button>
 
-        <div class="legend">
-          <span><i class="dot present-dot"></i> Present</span>
-          <span><i class="dot absent-dot"></i> Absent</span>
-          <span><i class="dot none-dot"></i> No Class</span>
+        <button class="subject-card clay-card accent-rose" data-subject="Artificial Intelligence">
+          <div class="subject-meta">
+            <span class="sub-code">PEC-IT501B</span>
+            <h3>Artificial Intelligence</h3>
+          </div>
+          <span class="sub-arrow">&rarr;</span>
+        </button>
+
+        <button class="subject-card clay-card accent-amber" data-subject="Industrial Management">
+          <div class="subject-meta">
+            <span class="sub-code">HSMC-501</span>
+            <h3>Industrial Management</h3>
+          </div>
+          <span class="sub-arrow">&rarr;</span>
+        </button>
+
+        <button class="subject-card clay-card accent-teal full-span" data-subject="Constitution of India">
+          <div class="subject-meta">
+            <span class="sub-code">MC-CS501A</span>
+            <h3>Constitution of India</h3>
+          </div>
+          <span class="sub-arrow">&rarr;</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- STEP 2: SECTION SELECTION -->
+    <section id="sectionStep" class="step-screen hidden">
+      <div class="step-nav-bar">
+        <button id="backToSubjectsBtn" class="btn-back">&larr; Change Subject</button>
+        <span class="selected-subject-chip" id="step2SubjectChip">Subject</span>
+      </div>
+
+      <div class="section-prompt clay-card">
+        <h2>Choose Class Section</h2>
+        <p>Select the CSE section to load its student roster.</p>
+
+        <div class="section-cards-grid">
+          <button class="big-sec-card" data-sec="A">
+            <span class="sec-letter">A</span>
+            <div>
+              <strong>Section A</strong>
+              <small>Sl. No. 1 – 53 • 53 Students</small>
+            </div>
+          </button>
+
+          <button class="big-sec-card" data-sec="B">
+            <span class="sec-letter">B</span>
+            <div>
+              <strong>Section B</strong>
+              <small>Sl. No. 54 – 107 • 54 Students</small>
+            </div>
+          </button>
+
+          <button class="big-sec-card" data-sec="C">
+            <span class="sec-letter">C</span>
+            <div>
+              <strong>Section C</strong>
+              <small>Sl. No. 108 – 158 • 51 Students</small>
+            </div>
+          </button>
         </div>
       </div>
-    </div>
+    </section>
 
-    <script src="script.js"></script>
-  </body>
+    <!-- STEP 3: ATTENDANCE PORTAL -->
+    <section id="attendanceStep" class="step-screen hidden">
+      <div class="context-bar clay-card">
+        <div class="breadcrumb-group">
+          <button id="changeContextBtn" class="btn-back">&larr; Subject / Section</button>
+          <div class="active-context-labels">
+            <span class="ctx-subject" id="activeSubjectTitle">Compiler Design</span>
+            <span class="ctx-section" id="activeSectionBadge">Section A</span>
+          </div>
+        </div>
+
+        <!-- Custom Single-Arrow Date Picker -->
+        <div class="date-picker-wrapper">
+          <div class="date-pill">
+            <span class="date-icon" aria-hidden="true">📅</span>
+            <div class="date-field-group">
+              <span class="date-label">Session Date</span>
+              <span id="formattedDateDisplay" class="date-display-text">11/12/2026</span>
+              <input type="hidden" id="attendanceDate" />
+            </div>
+            <button type="button" id="dateArrowBtn" class="date-arrow-btn" aria-label="Open calendar" title="Select date">
+              ▾
+            </button>
+          </div>
+
+          <div id="customDatePopover" class="custom-date-popover clay-card hidden">
+            <div class="cdp-header">
+              <button type="button" id="cdpPrevMonth" class="nav-arrow">&lsaquo;</button>
+              <strong id="cdpMonthYear">December 2026</strong>
+              <button type="button" id="cdpNextMonth" class="nav-arrow">&rsaquo;</button>
+            </div>
+            <div class="cdp-weekdays">
+              <span>Su</span><span>Mo</span><span>Tu</span><span>We</span><span>Th</span><span>Fr</span><span>Sa</span>
+            </div>
+            <div id="cdpDaysGrid" class="cdp-days-grid"></div>
+          </div>
+        </div>
+      </div>
+
+      <section class="summary-bar">
+        <div class="stat-card clay-card">
+          <span class="stat-label">Total Strength</span>
+          <div class="stat-value" id="totalCount">0</div>
+        </div>
+        <div class="stat-card clay-card present-card">
+          <span class="stat-label">Marked Present</span>
+          <div class="stat-value" id="presentCount">0</div>
+        </div>
+        <div class="stat-card clay-card absent-card">
+          <span class="stat-label">Default Absent</span>
+          <div class="stat-value" id="absentCount">0</div>
+        </div>
+      </section>
+
+      <section class="roster-panel clay-card">
+        <div class="panel-toolbar">
+          <div class="search-box">
+            <input type="text" id="searchInput" placeholder="Search by student name or university roll..." />
+          </div>
+          <div class="bulk-actions">
+            <button id="markAllBtn" class="btn-clay-secondary">Mark All Present</button>
+            <button id="submitBtn" class="btn-clay-primary">Submit Attendance</button>
+          </div>
+        </div>
+
+        <div id="submissionResult" class="result-banner hidden"></div>
+
+        <div class="table-wrapper">
+          <table class="roster-table">
+            <thead>
+              <tr>
+                <th>Sl. No.</th>
+                <th>University Roll No.</th>
+                <th>Student Name &amp; Reg. No.</th>
+                <th>Status</th>
+                <th>History</th>
+              </tr>
+            </thead>
+            <tbody id="studentTableBody"></tbody>
+          </table>
+        </div>
+      </section>
+    </section>
+  </main>
+
+  <!-- Student Subject-Wise Calendar & Animated Percentage Modal -->
+  <div id="studentModal" class="modal hidden">
+    <div class="modal-content clay-card">
+      <button id="closeModal" class="close-btn" aria-label="Close modal">&times;</button>
+
+      <div id="modalHeaderInfo" class="modal-student-header"></div>
+
+      <div class="eligibility-panel">
+        <div class="gauge-wrap">
+          <svg class="progress-ring" width="84" height="84">
+            <circle class="ring-bg" stroke-width="8" fill="transparent" r="34" cx="42" cy="42" />
+            <circle id="progressRingCircle" class="ring-fill" stroke-width="8" stroke-linecap="round" fill="transparent" r="34" cx="42" cy="42" />
+          </svg>
+          <span id="modalPercentage" class="ring-text">0%</span>
+        </div>
+
+        <div class="eligibility-meta">
+          <span class="meta-title" id="modalSubjectTag">Subject Attendance</span>
+          <div id="eligibilityBadge" class="badge">--</div>
+          <p id="attendanceFraction" class="fraction-text">0 / 0 Classes Attended</p>
+        </div>
+      </div>
+
+      <div class="calendar-box">
+        <div class="calendar-controls">
+          <button id="prevMonth" class="nav-arrow">&lsaquo;</button>
+          <h3 id="calendarMonthLabel">Month Year</h3>
+          <button id="nextMonth" class="nav-arrow">&rsaquo;</button>
+        </div>
+        <div class="calendar-weekdays">
+          <span>Sun</span><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span>
+        </div>
+        <div id="calendarGrid" class="calendar-grid"></div>
+      </div>
+
+      <div class="legend">
+        <span><i class="dot present-dot"></i> Present</span>
+        <span><i class="dot absent-dot"></i> Absent</span>
+        <span><i class="dot none-dot"></i> No Class</span>
+      </div>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
 </html>
