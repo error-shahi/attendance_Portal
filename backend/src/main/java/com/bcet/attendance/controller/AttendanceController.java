@@ -42,8 +42,12 @@ public class AttendanceController {
         return ResponseEntity.ok(service.submitSectionAttendance(section, subject, date, presentIds));
     }
 
-    @GetMapping("/student/{id}")
-    public Map<String, Object> getStudentCalendar(@PathVariable Long id, @RequestParam String subject) {
-        return service.getStudentDetailsWithCalendar(id, subject);
+   @GetMapping("/records")
+    public List<Long> getSavedPresentIds(
+            @RequestParam String section,
+            @RequestParam String subject,
+            @RequestParam String date) {
+        LocalDate parsedDate = LocalDate.parse(date);
+        return service.getPresentStudentIds(section, subject, parsedDate);
     }
 }

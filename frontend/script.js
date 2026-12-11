@@ -2,7 +2,9 @@ const API_BASE =
   window.location.hostname === "localhost" ||
   window.location.hostname === "127.0.0.1"
     ? "http://localhost:8080/api/attendance"
-    : "https://attendance-portal-b2sc.onrender.com/api/attendance";
+    : "https://bcet-cse-attendance-api.onrender.com/api/attendance";
+
+const ROSTER_CACHE_PREFIX = "bcet_cse_roster_v1_";
 
 let currentSubject = "";
 let currentSection = "";
@@ -47,6 +49,7 @@ function setSelectedDate(iso) {
   dateInput.value = iso;
   formattedDateDisplay.textContent = formatDisplayDate(iso);
   renderCustomDatePicker();
+  syncSavedAttendance();
 }
 
 function renderCustomDatePicker() {
@@ -122,6 +125,23 @@ document.addEventListener("click", (e) => {
 
 setSelectedDate(todayISO);
 
+// Background Warm-Up & Prefetch on Page Load
+window.addEventListener("DOMContentLoaded", () => {
+  ["A", "B", "C"].forEach((sec) => {
+    fetch(`${API_BASE}/section/${sec}`)
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (Array.isArray(data) && data.length > 0) {
+          localStorage.setItem(
+            `${ROSTER_CACHE_PREFIX}${sec}`,
+            JSON.stringify(data),
+          );
+        }
+      })
+      .catch(() => {});
+  });
+});
+
 // Light / Dark Mode Toggle Switch
 const darkToggle = document.getElementById("darkModeToggle");
 const savedTheme = localStorage.getItem("bcet_portal_theme") || "light";
@@ -151,7 +171,7 @@ document.querySelectorAll(".subject-card").forEach((card) => {
   });
 });
 
-// Step 2: Select Section -> Load Roster
+// Step 2: Select Section -> Load Roster + Saved Attendance
 document.querySelectorAll(".big-sec-card").forEach((card) => {
   card.addEventListener("click", () => {
     currentSection = card.dataset.sec;
@@ -197,18 +217,71 @@ document.getElementById("markAllBtn").addEventListener("click", () => {
 
 async function loadSectionRoster(section) {
   const tbody = document.getElementById("studentTableBody");
+  const cacheKey = `${ROSTER_CACHE_PREFIX}${section}`;
+  const cached = localStorage.getItem(cacheKey);
+
+  // 1. Render immediately from localStorage cache if available (0ms delay)
+  if (cached) {
+    students = JSON.parse(cached);
+    presentSet.clear();
+    renderTable();
+    updateCounters();
+    await syncSavedAttendance();
+    return;
+  }
+
+  // 2. Otherwise fetch from Render backend and cache it
   tbody.innerHTML = `<tr><td colspan="5" style="text-align:center; padding:1.5rem; font-weight:700; color:var(--muted);">Loading Section ${section} roster...</td></tr>`;
 
   try {
     const res = await fetch(`${API_BASE}/section/${section}`);
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
     students = await res.json();
+    localStorage.setItem(cacheKey, JSON.stringify(students));
     presentSet.clear();
     renderTable();
     updateCounters();
+    await syncSavedAttendance();
   } catch (err) {
-    tbody.innerHTML = `<tr><td colspan="5" style="text-align:center; padding:1.5rem; font-weight:700; color:var(--absent);">Could not load roster from backend. Waking up Render server—please retry in 30 seconds.</td></tr>`;
+    tbody.innerHTML = `<tr><td colspan="5" style="text-align:center; padding:1.5rem; font-weight:700; color:var(--absent);">Server was waking up—please tap Section ${section} again.</td></tr>`;
   }
+}
+
+// Auto-load saved Present/Absent statuses for (currentSection, currentSubject, dateInput.value)
+async function syncSavedAttendance() {
+  if (
+    !currentSection ||
+    !currentSubject ||
+    !dateInput.value ||
+    students.length === 0
+  )
+    return;
+
+  const banner = document.getElementById("submissionResult");
+  try {
+    const url = `${API_BASE}/records?section=${encodeURIComponent(currentSection)}&subject=${encodeURIComponent(currentSubject)}&date=${encodeURIComponent(dateInput.value)}`;
+    const res = await fetch(url);
+    if (!res.ok) return;
+
+    const savedIds = await res.json();
+    presentSet = new Set(savedIds);
+    allMarked = students.length > 0 && presentSet.size === students.length;
+    document.getElementById("markAllBtn").textContent = allMarked
+      ? "Reset All Absent"
+      : "Mark All Present";
+
+    renderTable();
+    updateCounters();
+
+    if (savedIds.length > 0) {
+      banner.classList.remove("hidden");
+      banner.style.background = "var(--present-bg)";
+      banner.style.color = "var(--present)";
+      banner.textContent = `Loaded saved record for ${formatDisplayDate(dateInput.value)}: ${savedIds.length} Present, ${students.length - savedIds.length} Absent`;
+    } else {
+      banner.classList.add("hidden");
+    }
+  } catch (_) {}
 }
 
 function renderTable() {
@@ -269,21 +342,7 @@ document.getElementById("submitBtn").addEventListener("click", async () => {
   const submitBtn = document.getElementById("submitBtn");
   const banner = document.getElementById("submissionResult");
 
-  if (!currentSection || !currentSubject) {
-    banner.classList.remove("hidden");
-    banner.style.background = "var(--absent-bg)";
-    banner.style.color = "var(--absent)";
-    banner.textContent = "✕ Please select both a subject and a section first.";
-    return;
-  }
-
-  if (!dateInput.value) {
-    banner.classList.remove("hidden");
-    banner.style.background = "var(--absent-bg)";
-    banner.style.color = "var(--absent)";
-    banner.textContent = "✕ Please select a valid session date.";
-    return;
-  }
+  if (!currentSection || !currentSubject || !dateInput.value) return;
 
   const originalText = submitBtn.textContent;
   submitBtn.disabled = true;
@@ -294,8 +353,7 @@ document.getElementById("submitBtn").addEventListener("click", async () => {
     banner.classList.remove("hidden");
     banner.style.background = "#fef3c7";
     banner.style.color = "#92400e";
-    banner.textContent =
-      "⏳ Waking up server (Render free tier cold start takes ~30s)... Please wait.";
+    banner.textContent = "⏳ Syncing with Render server... Please wait.";
   }, 3000);
 
   const payload = {
@@ -333,15 +391,14 @@ document.getElementById("submitBtn").addEventListener("click", async () => {
     banner.classList.remove("hidden");
     banner.style.background = "var(--present-bg)";
     banner.style.color = "var(--present)";
-    banner.textContent = `✓ ${summary.subject} • Sec ${summary.section} (${formatDisplayDate(summary.date)}): ${summary.presentCount} Present, ${summary.absentCount} Absent`;
+    banner.textContent = `✓ Saved: ${summary.subject} • Sec ${summary.section} (${formatDisplayDate(summary.date)}): ${summary.presentCount} Present, ${summary.absentCount} Absent`;
     banner.scrollIntoView({ behavior: "smooth", block: "nearest" });
   } catch (networkErr) {
     clearTimeout(wakeUpTimer);
     banner.classList.remove("hidden");
     banner.style.background = "var(--absent-bg)";
     banner.style.color = "var(--absent)";
-    banner.textContent =
-      "✕ Network error: Could not reach backend API. Verify Render URL in script.js.";
+    banner.textContent = "✕ Network error: Could not reach backend API.";
     banner.scrollIntoView({ behavior: "smooth", block: "nearest" });
   } finally {
     submitBtn.disabled = false;

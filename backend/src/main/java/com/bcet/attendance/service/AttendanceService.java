@@ -193,30 +193,42 @@ public class AttendanceService {
         return studentRepo.findBySectionOrderBySerialNoAsc(section.toUpperCase());
     }
 
-   public Map<String, Object> submitSectionAttendance(String section, String subject, LocalDate date, Set<Long> presentStudentIds) {
-        List<Student> sectionStudents = studentRepo.findBySectionOrderBySerialNoAsc(section.toUpperCase());
+   @Transactional
+    public Map<String, Object> submitSectionAttendance(
+            String section, String subject, LocalDate date, Set<Long> presentStudentIds) {
+        // Replace existing records for this section + subject + date so edits never duplicate
+        attendanceRepository.deleteByStudentSectionAndSubjectAndDate(section, subject, date);
+
+        List<Student> sectionStudents = studentRepository.findBySectionOrderBySerialNoAsc(section);
         int presentCount = 0;
-        int absentCount = 0;
 
         for (Student student : sectionStudents) {
             boolean isPresent = presentStudentIds.contains(student.getId());
-            if (isPresent) presentCount++; else absentCount++;
+            if (isPresent) presentCount++;
 
-            AttendanceRecord record = attendanceRepo
-                .findByStudentIdAndSubjectAndAttendanceDate(student.getId(), subject, date)
-                .orElse(new AttendanceRecord(student, subject, date, isPresent));
-            record.setPresent(isPresent);
-            attendanceRepo.save(record);
+            AttendanceRecord record = new AttendanceRecord();
+            record.setStudent(student);
+            record.setSubject(subject);
+            record.setDate(date);
+            record.setStatus(isPresent ? "PRESENT" : "ABSENT");
+            attendanceRepository.save(record);
         }
 
         return Map.of(
-            "section", section.toUpperCase(),
+            "section", section,
             "subject", subject,
             "date", date.toString(),
-            "totalStudents", sectionStudents.size(),
             "presentCount", presentCount,
-            "absentCount", absentCount
+            "absentCount", sectionStudents.size() - presentCount
         );
+    }
+
+    public List<Long> getPresentStudentIds(String section, String subject, LocalDate date) {
+        return attendanceRepository.findByStudentSectionAndSubjectAndDate(section, subject, date)
+                .stream()
+                .filter(r -> "PRESENT".equalsIgnoreCase(r.getStatus()))
+                .map(r -> r.getStudent().getId())
+                .toList();
     }
 
     public Map<String, Object> getStudentDetailsWithCalendar(Long studentId, String subject) {
