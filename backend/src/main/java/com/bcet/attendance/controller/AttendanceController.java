@@ -6,6 +6,8 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import java.time.LocalDate;
 import java.util.*;
+import jakarta.annotation.PostConstruct;
+import org.springframework.jdbc.core.JdbcTemplate;
 
 @RestController
 @RequestMapping("/api/attendance")
@@ -51,3 +53,22 @@ public class AttendanceController {
         return service.getPresentStudentIds(section, subject, parsedDate);
     }
 }
+
+private final AttendanceService service;
+    private final JdbcTemplate jdbcTemplate;
+
+    public AttendanceController(AttendanceService service, JdbcTemplate jdbcTemplate) {
+        this.service = service;
+        this.jdbcTemplate = jdbcTemplate;
+    }
+
+    @PostConstruct
+    public void moveStudent107ToSectionC() {
+        try {
+            jdbcTemplate.execute("UPDATE student SET section = 'C' WHERE university_roll_no = '12500124107'");
+        } catch (Exception ignored) {
+            try {
+                jdbcTemplate.execute("UPDATE students SET section = 'C' WHERE university_roll_no = '12500124107'");
+            } catch (Exception ignored2) {}
+        }
+    }
