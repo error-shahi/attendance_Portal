@@ -2,7 +2,7 @@ const API_BASE =
   window.location.hostname === "localhost" ||
   window.location.hostname === "127.0.0.1"
     ? "http://localhost:8080/api/attendance"
-    : "https://bcet-cse-attendance-api.onrender.com/api/attendance";
+    : "https://attendance-portal-b2sc.onrender.com/api/attendance";
 
 const ROSTER_CACHE_PREFIX = "bcet_cse_roster_v1_";
 
